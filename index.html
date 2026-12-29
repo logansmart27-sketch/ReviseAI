@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReviseAI - Your AI Study Assistant</title>
+<style>
+:root {
+  --bg:#080b18;
+  --panel:#11162a;
+  --panel2:#171d35;
+  --purple:#895cff;
+  --blue:#548bff;
+  --text:#f4f5ff;
+  --muted:#929bb8;
+  --border:#262d49;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  height:75px;padding:0 6%;display:flex;align-items:center;
+  justify-content:space-between;background:#0d1223;
+  border-bottom:1px solid var(--border);
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#a98aff}
+.tag{color:var(--muted);font-size:13px}
+main{max-width:1150px;margin:auto;padding:38px 22px}
+.hero{text-align:center;margin:15px 0 35px}
+.hero h1{font-size:42px;margin:0 0 12px}
+.gradient{
+  background:linear-gradient(90deg,#9d7aff,#5499ff);
+  -webkit-background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);line-height:1.6}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:24px;margin-bottom:24px;
+}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px}
+input,textarea,select{
+  width:100%;background:#0b1020;color:white;
+  border:1px solid var(--border);border-radius:10px;
+  padding:13px;font:inherit;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--purple)}
+textarea{min-height:210px;resize:vertical;line-height:1.6}
+.field{margin-bottom:19px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+button{
+  border:0;border-radius:10px;padding:12px 17px;
+  color:white;background:var(--panel2);cursor:pointer;
+  font-weight:bold;transition:.2s;
+}
+button:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.primary{
+  background:linear-gradient(100deg,#7651e9,#397eea);
+  padding:16px 24px;font-size:15px;width:100%;
+}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+.tabs{
+  display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px;
+}
+.tab{border:1px solid var(--border);color:var(--muted)}
+.tab.active{background:#302456;border-color:var(--purple);color:white}
+.content{display:none}
+.content.active{display:block}
+.content h2{margin-top:0}
+.result-text{white-space:pre-wrap;line-height:1.8;color:#dce1f7}
+.card{
+  background:#171d35;border:1px solid var(--border);
+  border-radius:12px;padding:17px;margin:12px 0;
+}
+.card h3{margin:0 0 9px;font-size:16px}
+.card p{color:#cbd2e9;line-height:1.65;margin:0}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.flashcard{
+  min-height:190px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;
+  cursor:pointer;background:linear-gradient(135deg,#211c42,#142648);
+}
+.flashcard strong{font-size:22px;margin:15px}
+.flashcard small{color:#b6a0ff}
+.progress{color:var(--muted);font-size:13px;margin-bottom:10px}
+.option{
+  width:100%;text-align:left;margin:7px 0;
+  border:1px solid var(--border);
+}
+.option.correct{border-color:#31c48d;background:#15382f}
+.option.wrong{border-color:#f36b7c;background:#3c202d}
+.answer{margin-top:12px;color:#8fe2bd}
+.tree{text-align:center}
+.tree-root{
+  display:inline-block;background:linear-gradient(100deg,#7651e9,#397eea);
+  padding:15px 24px;border-radius:12px;font-weight:bold;
+}
+.tree-branches{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;margin-top:25px;
+}
+.branch{background:#171d35;border:1px solid #51417c;border-radius:12px;padding:15px}
+.branch h3{color:#bca8ff;font-size:15px}
+.branch ul{text-align:left;color:#d1d7ec;padding-left:18px;line-height:1.8}
+.loading{text-align:center;padding:25px;color:#bba7ff}
+.spinner{
+  width:30px;height:30px;border:3px solid #30284b;
+  border-top-color:#a98aff;border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:600px){
+ .hero h1{font-size:32px}
+ main{padding:22px 13px}
+ header{padding:0 17px}
+ .tag{display:none}
+ .panel{padding:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Revise<span>AI</span></div>
+  <div class="tag">Your personal AI study assistant</div>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Study smarter with <span class="gradient">AI.</span></h1>
+  <p>Turn your notes into summaries, flashcards, quizzes and much more.<br>
+  Everything you need to revise, all in one place.</p>
+</section>
+
+<section class="panel">
+  <div class="field">
+    <label for="subject">SUBJECT OR TOPIC</label>
+    <input id="subject" placeholder="e.g. Psychology - Carl Rogers">
+  </div>
+
+  <div class="field">
+    <label for="notes">PASTE YOUR NOTES</label>
+    <textarea id="notes" placeholder="Copy your notes from anywhere and paste them here..."></textarea>
+    <div class="hint">The more useful information you provide, the better your revision pack will be.</div>
+  </div>
+
+  <button class="primary" id="generate" onclick="generatePack()">
+    ✨ Generate my revision pack
+  </button>
+  <div id="status"></div>
+</section>
+
+<section id="results" style="display:none">
+  <div class="row" style="margin-bottom:16px">
+    <h2 id="resultTitle">Your revision pack</h2>
+    <button onclick="savePack()">Save pack</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="summary">Summary</button>
+    <button class="tab" data-tab="flashcards">Flashcards</button>
+    <button class="tab" data-tab="quiz">Quizzes</button>
+    <button class="tab" data-tab="mindmap">Mind map</button>
+    <button class="tab" data-tab="exam">Exam questions</button>
+    <button class="tab" data-tab="terms">Key terms</button>
+  </div>
+
+  <div id="summary" class="content active panel">
+    <div class="row">
+      <h2>📖 Your summary</h2>
+      <button onclick="copyText(pack.summary)">Copy</button>
+    </div>
+    <div id="summaryBody" class="result-text"></div>
+  </div>
+
+  <div id="flashcards" class="content panel">
+    <h2>🃏 Flashcards</h2>
+    <p class="muted">Click the card to reveal its answer.</p>
+    <div id="flashArea"></div>
+    <div class="row">
+      <button onclick="moveCard(-1)">← Previous</button>
+      <span id="flashCount" class="progress"></span>
+      <button onclick="moveCard(1)">Next →</button>
+    </div>
+  </div>
+
+  <div id="quiz" class="content panel">
+    <h2>🧠 Test your knowledge</h2>
+    <div id="quizArea"></div>
+    <div id="quizScore" class="answer"></div>
+    <button id="restartQuiz" onclick="startQuiz()" style="display:none">Try again</button>
+  </div>
+
+  <div id="mindmap" class="content panel">
+    <h2>🗺️ Mind map</h2>
+    <div id="mindArea" class="tree"></div>
+  </div>
+
+  <div id="exam" class="content panel">
+    <h2>🎓 Exam practice</h2>
+    <div id="examArea"></div>
+  </div>
+
+  <div id="terms" class="content panel">
+    <h2>📚 Important key terms</h2>
+    <div id="termsArea"></div>
+  </div>
+</section>
+</main>
+
+<footer>ReviseAI · Learn more. Remember more. Achieve more.</footer>
+
+<script>
+// IMPORTANT: Replace this with your Cloudflare Worker URL.
+const API_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+
+let pack = null;
+let cardIndex = 0;
+let cardFlipped = false;
+let quizIndex = 0;
+let quizScore = 0;
+let quizFinished = false;
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".content").forEach(c=>c.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.tab).classList.add("active");
+  });
+});
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function generatePack(){
+  const subject=document.getElementById("subject").value.trim();
+  const notes=document.getElementById("notes").value.trim();
+  const button=document.getElementById("generate");
+  const status=document.getElementById("status");
+
+  if(!notes){
+    alert("Please paste your notes first!");
+    return;
+  }
+  if(notes.length>18000){
+    alert("Please keep your notes under 18,000 characters for this version.");
+    return;
+  }
+  if(API_URL.includes("PASTE_YOUR")){
+    alert("The AI connection has not been set up yet. Follow the Cloudflare instructions.");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Generating your revision pack...";
+  status.innerHTML='<div class="loading"><div class="spinner"></div>AI is studying your notes and creating your resources...</div>';
+
+  try{
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({subject,notes})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Something went wrong.");
+
+    pack=data;
+    cardIndex=0;
+    document.getElementById("results").style.display="block";
+    document.getElementById("resultTitle").textContent=subject||"Your revision pack";
+    renderPack();
+    document.getElementById("results").scrollIntoView({behavior:"smooth"});
+    status.innerHTML="";
+  }catch(error){
+    status.innerHTML='<p style="color:#ff8c9b">'+escapeHTML(error.message)+'</p>';
+  }finally{
+    button.disabled=false;
+    button.textContent="✨ Generate my revision pack";
+  }
+}
+
+function renderPack(){
+  document.getElementById("summaryBody").textContent=pack.summary;
+  renderFlashcard();
+  startQuiz();
+  renderMindmap();
+  renderExam();
+  renderTerms();
+}
+
+function renderFlashcard(){
+  const cards=pack.flashcards||[];
+  if(!cards.length){
+    document.getElementById("flashArea").textContent="No flashcards generated.";
+    return;
+  }
+  const card=cards[cardIndex];
+  document.getElementById("flashArea").innerHTML=
+  '<div class="card flashcard" onclick="flipCard()">'+
+  '<small>'+(cardFlipped?"ANSWER":"QUESTION")+'</small>'+
+  '<strong>'+escapeHTML(cardFlipped?card.answer:card.question)+'</strong>'+
+  '<small>Click to '+(cardFlipped?"see question":"reveal answer")+'</small></div>';
+  document.getElementById("flashCount").textContent=
+    (cardIndex+1)+" / "+cards.length;
+}
+function flipCard(){cardFlipped=!cardFlipped;renderFlashcard()}
+function moveCard(amount){
+  const cards=pack.flashcards||[];
+  cardIndex=(cardIndex+amount+cards.length)%cards.length;
+  cardFlipped=false;
+  renderFlashcard();
+}
+
+function startQuiz(){
+  quizIndex=0;quizScore=0;quizFinished=false;
+  document.getElementById("quizScore").textContent="";
+  document.getElementById("restartQuiz").style.display="none";
+  renderQuiz();
+}
+function renderQuiz(){
+  const area=document.getElementById("quizArea");
+  const questions=pack.quiz||[];
+  if(quizIndex>=questions.length){
+    quizFinished=true;
+    area.innerHTML="<h3>Quiz complete!</h3><p>You scored "+quizScore+" out of "+questions.length+".</p>";
+    document.getElementById("quizScore").textContent=
+      quizScore===questions.length?"Perfect score! Brilliant work.":"Keep practising. You can do even better!";
+    document.getElementById("restartQuiz").style.display="inline-block";
+    return;
+  }
+  const q=questions[quizIndex];
+  area.innerHTML='<div class="progress">Question '+(quizIndex+1)+' of '+questions.length+'</div>'+
+  '<h3>'+escapeHTML(q.question)+'</h3>'+
+  (q.options||[]).map((option,i)=>
+    '<button class="option" onclick="answerQuiz('+i+')" id="option'+i+'">'+escapeHTML(option)+'</button>'
+  ).join("")+
+  '<div id="quizFeedback"></div>';
+}
+function answerQuiz(choice){
+  if(quizFinished)return;
+  const q=pack.quiz[quizIndex];
+  const correct=Number(q.answer);
+  document.querySelectorAll(".option").forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct)b.classList.add("correct");
+    else if(i===choice)b.classList.add("wrong");
+  });
+  if(choice===correct)quizScore++;
+  document.getElementById("quizFeedback").innerHTML=
+    '<p class="answer">'+(choice===correct?"Correct!":"Not quite.")+
+    " "+escapeHTML(q.explanation||"")+'</p>'+
+    '<button onclick="nextQuestion()">Next question →</button>';
+}
+function nextQuestion(){quizIndex++;renderQuiz()}
+
+function renderMindmap(){
+  const m=pack.mindMap;
+  const area=document.getElementById("mindArea");
+  area.innerHTML='<div class="tree-root">'+escapeHTML(m.centralTopic)+'</div>'+
+  '<div class="tree-branches">'+(m.branches||[]).map(branch=>
+    '<div class="branch"><h3>'+escapeHTML(branch.topic)+'</h3><ul>'+
+    (branch.points||[]).map(point=>'<li>'+escapeHTML(point)+'</li>').join("")+
+    '</ul></div>'
+  ).join("")+'</div>';
+}
+
+function renderExam(){
+  document.getElementById("examArea").innerHTML=(pack.examQuestions||[]).map((q,i)=>
+    '<div class="card"><h3>Question '+(i+1)+' · '+escapeHTML(q.marks)+' marks</h3>'+
+    '<p>'+escapeHTML(q.question)+'</p>'+
+    '<details style="margin-top:14px"><summary style="cursor:pointer;color:#bca8ff">Show model answer</summary>'+
+    '<p style="margin-top:12px">'+escapeHTML(q.modelAnswer)+'</p></details></div>'
+  ).join("");
+}
+
+function renderTerms(){
+  document.getElementById("termsArea").innerHTML=(pack.keyTerms||[]).map(term=>
+    '<div class="card"><h3>'+escapeHTML(term.term)+'</h3>'+
+    '<p>'+escapeHTML(term.definition)+'</p></div>'
+  ).join("");
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>alert("Copied!"));
+}
+function savePack(){
+  const saved=JSON.parse(localStorage.getItem("reviseAI_packs")||"[]");
+  saved.push({date:new Date().toLocaleString(),subject:document.getElementById("subject").value,pack});
+  localStorage.setItem("reviseAI_packs",JSON.stringify(saved));
+  alert("Revision pack saved on this device!");
+}
+</script>
+</body>
+</html>
